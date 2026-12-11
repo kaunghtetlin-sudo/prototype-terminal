@@ -5,23 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MIP Gate Pass · Terminal Officer Prototype</title>
 <style>
+  :root { color-scheme:light; --brand:#0063bf; --primary:#004789; --navy:#102b48; --ink:#111827; --muted:#4b5563; --background:#f8fafc; --line:#d7e2ee; font:14px/1.5 "Nunito Sans","Segoe UI",Arial,sans-serif }
   * { box-sizing:border-box }
-  body { margin:0; background:#e0e9f2; color:#122741; font-family:Inter,"Segoe UI",Arial,sans-serif }
-  .toolbar { display:flex; align-items:center; gap:18px; justify-content:space-between; min-height:52px; padding:8px 22px; background:#112a47; color:#fff }
-  .toolbar strong { font-size:14px }
-  .toolbar label { display:flex; align-items:center; gap:9px; font-size:12px }
-  select { background:#fff; color:#122741; border:0; border-radius:5px; padding:6px 10px; font:inherit }
-  #viewport { margin:auto; min-width:720px; position:relative; overflow:hidden; box-shadow:0 10px 40px #112a4724 }
-  #canvas { position:absolute; width:1440px; height:900px; transform-origin:top left; overflow:hidden; background:#f2f6fa }
+  body { margin:0; background:var(--background); color:var(--ink); font-family:"Nunito Sans","Segoe UI",Arial,sans-serif }
+  .toolbar { display:flex; align-items:center; gap:18px; justify-content:space-between; min-height:64px; padding:10px 24px; background:#fff; color:var(--navy); border-bottom:1px solid var(--line) }
+  .toolbar strong { font-size:15px; font-weight:750 }
+  .toolbar label { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted) }
+  select { background:#fff; color:var(--ink); border:1px solid #72849a; border-radius:8px; padding:8px 12px; font:inherit; min-height:40px }
+  #viewport { margin:auto; min-width:720px; position:relative; overflow:hidden; border-radius:18px; box-shadow:0 12px 36px #102b4814 }
+  #canvas { position:absolute; width:1440px; height:900px; transform-origin:top left; overflow:hidden; background:var(--background) }
   #canvas>* { position:absolute }
-  .text { white-space:pre-wrap; overflow-wrap:break-word; line-height:1.36; pointer-events:none }
-  .hotspot { border:0; background:transparent; border-radius:7px; cursor:pointer }
-  .hotspot:hover { background:#2269a414 }
-  .hotspot:focus-visible, .edit:focus-visible { outline:3px solid #4089bb; outline-offset:2px }
-  .edit { border:1px solid #d6e1ed; background:white; color:#122741; font:14px Inter,"Segoe UI",Arial,sans-serif; padding:0 14px; border-radius:7px }
-  .edit::placeholder { color:#50657d; opacity:1 }
+  .text { white-space:pre-wrap; overflow-wrap:break-word; line-height:1.4; pointer-events:none }
+  .hotspot { border:0; background:transparent; border-radius:8px; cursor:pointer }
+  .hotspot:hover { background:#0063bf12 }
+  .hotspot:focus-visible, .edit:focus-visible, select:focus-visible { outline:3px solid var(--brand); outline-offset:2px }
+  .edit { border:1px solid #72849a; background:white; color:var(--ink); font:14px "Nunito Sans","Segoe UI",Arial,sans-serif; padding:0 14px; border-radius:8px }
+  .edit::placeholder { color:var(--muted); opacity:1 }
   textarea.edit { padding:12px 14px; resize:none }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  @media (max-width:760px) { .toolbar { flex-wrap:wrap; padding:10px 14px } #viewport { margin-inline:0; border-radius:0 } }
   @media print { .toolbar,.hotspot { display:none } body { background:white } #viewport { box-shadow:none } }
 </style>
 </head>
@@ -39,26 +41,26 @@ const agents=[["REG-0248","Thiri Aung","Ayeyar Shipping","Pending","31 Dec 2027"
 pages[2][0]='Registered agents';pages[2][1]='Terminal Office / Registration';pages[2][2]='Open an agent profile to inspect registration details and record a decision.';
 agents.forEach(([id,name])=>pages.push(['Agent details',id+' / '+name,'Review identity evidence and contact details before recording a decision.',[],[]]));
 function layout(i,s={}) {
- const a=[], navy='#102E49', blue='#155B92', ink='#132F46', muted='#516B7D', teal='#087562', white='#FFFFFF', line='#CEDCE4', bg='#F2F6F8';
+ const a=[], navy='#102b48', blue='#004789', ink='#111827', muted='#4b5563', teal='#0d6e6e', white='#FFFFFF', line='#d7e2ee', bg='#f8fafc';
  const box=(x,y,w,h,fill,r=0)=>a.push({k:'box',x,y,w,h,fill,r});
  const text=(x,y,v,size=15,b=false,color=ink)=>a.push({k:'text',x,y,v:String(v),s:size,b,color});
  const hit=(x,y,w,h,label,to)=>a.push({k:'hit',x,y,w,h,label,to});
  const logo=(x,y,w)=>a.push({k:'logo',x,y,w,h:w/3});
  const card=(x,y,w,h)=>{box(x,y,w,h,line,12);box(x+1,y+1,w-2,h-2,white,11)};
- const tag=(x,y,v,alert=false)=>{box(x,y,v.length*8+22,27,alert?'#FFEDD0':'#DDF2EB',13);text(x+11,y+5,v,12,true,alert?'#805009':teal)};
- function btn(x,y,label,to,secondary=false){const w=label.length*8+36;box(x,y,w,43,secondary?'#E2EDF4':blue,7);text(x+16,y+12,label,14,true,secondary?blue:white);hit(x,y,w,43,label,to);return w}
+ const tag=(x,y,v,alert=false)=>{box(x,y,v.length*8+22,27,alert?'#fef3c7':'#ccf0ee',13);text(x+11,y+5,v,12,true,alert?'#683d00':teal)};
+ function btn(x,y,label,to,secondary=false){const w=label.length*8+36;box(x,y,w,43,secondary?'#e6f2ff':blue,7);text(x+16,y+12,label,14,true,secondary?blue:white);hit(x,y,w,43,label,to);return w}
  function facts(x,y,title,items,w){card(x,y,w,75+items.length*59);text(x+22,y+20,title,19,true);items.forEach(([l,v],j)=>{let top=y+62+j*59;box(x+22,top-7,w-44,1,line);text(x+22,top,l,12,false,muted);text(x+22,top+19,v,15,true)})}
- function table(x,y,w,title,cols,rows,offsets,actions=[]){card(x,y,w,103+rows.length*56);text(x+22,y+18,title,20,true);box(x+1,y+58,w-2,36,'#EAF1F5');cols.forEach((v,j)=>text(x+offsets[j],y+68,v,12,true,muted));rows.forEach((row,j)=>{let top=y+109+j*56;row.forEach((v,k)=>text(x+offsets[k],top,v,14,k===0,k===0?blue:ink));if(actions[j])hit(x+6,top-10,w-12,46,actions[j][0],actions[j][1]);box(x+20,top+37,w-40,1,line)})}
+ function table(x,y,w,title,cols,rows,offsets,actions=[]){card(x,y,w,103+rows.length*56);text(x+22,y+18,title,20,true);box(x+1,y+58,w-2,36,'#f2f6fa');cols.forEach((v,j)=>text(x+offsets[j],y+68,v,12,true,muted));rows.forEach((row,j)=>{let top=y+109+j*56;row.forEach((v,k)=>text(x+offsets[k],top,v,14,k===0,k===0?blue:ink));if(actions[j])hit(x+6,top-10,w-12,46,actions[j][0],actions[j][1]);box(x+20,top+37,w-40,1,line)})}
  const actions=pages[i][4];const buttons=(y)=>{let x=268;actions.forEach(([label,to],j)=>{x+=btn(x,y,label,to,j>0)+10})};
  const caseNo=s.export?'MIP-260175':'MIP-260184', ref=s.export?'BK-YGN-42035':'BOL-YGN-8319';
  box(0,0,1440,900,bg);
- if(!i){box(0,0,605,900,navy);text(65,230,'Myanmar Industrial Port',32,true,white);text(65,299,'Terminal operations',45,true,white);['Verify shipment documents','Complete advance processing','Issue digital container passes'].forEach((v,j)=>{box(69,398+j*63,8,8,'#78C9C0',4);text(96,388+j*63,v,19,false,'#D6E7F0')});card(730,142,560,600);logo(775,182,250);box(775,285,469,3,'#D83348');text(775,318,'Officer sign in',31,true);['Email address','Password'].forEach((v,j)=>{text(775,398+j*93,v,14,true);card(775,422+j*93,465,46);text(790,435+j*93,j?'Enter password':'Enter officer email',14,false,muted)});btn(775,625,'Sign in',1);return a}
- box(0,0,1440,75,white);logo(24,12,150);text(219,25,'Gate Pass   /   Terminal Office',19,true);tag(1225,24,'Terminal officer');box(0,75,222,825,navy);text(22,114,'TERMINAL OFFICE',12,true,'#AED0DF');
+ if(!i){box(0,0,605,900,navy);text(65,230,'Myanmar Industrial Port',32,true,white);text(65,299,'Terminal operations',45,true,white);['Verify shipment documents','Complete advance processing','Issue digital container passes'].forEach((v,j)=>{box(69,398+j*63,8,8,'#67a8de',4);text(96,388+j*63,v,19,false,'#D6E7F0')});card(730,142,560,600);logo(775,182,250);box(775,285,469,3,'#D83348');text(775,318,'Officer sign in',31,true);['Email address','Password'].forEach((v,j)=>{text(775,398+j*93,v,14,true);card(775,422+j*93,465,46);text(790,435+j*93,j?'Enter password':'Enter officer email',14,false,muted)});btn(775,625,'Sign in',1);return a}
+ box(0,0,1440,75,white);logo(24,12,150);text(219,25,'Gate Pass   /   Terminal Office',19,true);tag(1225,24,'Terminal officer');box(0,75,222,825,navy);text(22,114,'TERMINAL OFFICE',12,true,'#dcecff');
  const nav=[['Work queue',1],['Registration',2],['Shipment review',3],['Advance processing',6],['Pass issuance',8],['Case activity',9]];
- nav.forEach(([v,to],j)=>{let y=151+j*55;if(i===to||(i>=10&&to===2)||(to===3&&[4,5].includes(i))||(to===6&&i===7)){box(10,y,201,44,'#234B69',7);box(10,y+8,3,28,'#74D2BE',2)}text(25,y+13,v,14,true,white);hit(10,y,201,44,v,to)});text(25,840,'Sign out',14,true,white);hit(15,826,180,45,'Sign out',0);
+ nav.forEach(([v,to],j)=>{let y=151+j*55;if(i===to||(i>=10&&to===2)||(to===3&&[4,5].includes(i))||(to===6&&i===7)){box(10,y,201,44,'#234B69',7);box(10,y+8,3,28,'#67a8de',2)}text(25,y+13,v,14,true,white);hit(10,y,201,44,v,to)});text(25,840,'Sign out',14,true,white);hit(15,826,180,45,'Sign out',0);
  text(268,101,pages[i][1],13,true,muted);text(268,135,pages[i][0],34,true);text(268,190,pages[i][2],15,false,muted);
  const y=247;
- if(i===1){[['Registration','01'],['Shipment review','01'],['Advance and issuance','02']].forEach(([l,v],j)=>{let x=268+j*382;card(x,y,365,111);text(x+20,y+15,l,14,true,muted);text(x+20,y+39,v,37,true,blue)});table(268,388,1128,'Operations queue',['Reference','Work item','Status','Open case'],[['REG-0248','Agent registration','Awaiting review','Review agent →'],['MIP-260184','Import FCL','Unclaimed','Claim application →'],['MIP-260175','Export FCL','Verified','Open advance →'],['MIP-260166','Import MT','QR requested','Open issuance →']],[22,245,570,872],actions)}
+ if(i===1){const metrics=[['Registration','01','#fff5f8','#881337'],['Shipment review','01','#f0faf9','#0d6e6e'],['Advance and issuance','02','#fffbeb','#92400e']];metrics.forEach(([l,v,fill,accent],j)=>{let x=268+j*382;card(x,y,365,111);box(x+2,y+2,361,107,fill,10);box(x+2,y+2,4,107,accent,2);text(x+20,y+15,l,14,true,muted);text(x+20,y+39,v,37,true,accent)});table(268,388,1128,'Operations queue',['Reference','Work item','Status','Open case'],[['REG-0248','Agent registration','Awaiting review','Review agent →'],['MIP-260184','Import FCL','Unclaimed','Claim application →'],['MIP-260175','Export FCL','Verified','Open advance →'],['MIP-260166','Import MT','QR requested','Open issuance →']],[22,245,570,872],actions)}
  if(i===2){
  const offsets=[22,209,431,712,936];
  table(268,y,1128,'Agent directory',['Registration','Agent name','Agency','Status','Action'],agents.map(([id,name,agency,status])=>[id,name,agency,s.statuses?.[id]||status,'']),offsets);
@@ -73,9 +75,9 @@ function layout(i,s={}) {
  if(status==='Pending'){x+=btn(x,617,'Approve agent',2)+12;btn(x,617,'Reject agent',2,true)}
  }
  if(i===3){facts(268,y,'Shipment record',[['Application','MIP-260184 · Import FCL'],['Bill of lading','BOL-YGN-8319'],['Vessel / voyage','MV Ayeyar Horizon / V.026E'],['Assigned to','Terminal officer']],470);table(758,y,638,'Container manifest',['Container','Size / type'],[['MIPU 204189 5','40 ft high cube'],['MIPU 204214 6','40 ft high cube']],[22,310]);text(761,500,'Submitted packet',17,true);text(761,538,'Delivery Order  ·  Annex 90  ·  Special Power',15,false,muted);buttons(615)}
- if(i===4){let names=['Delivery Order','Annex 90','Special Power'];let j=s.doc||0;card(268,y,295,360);text(289,270,'Submitted files',18,true);names.forEach((v,k)=>{let top=315+k*70;box(279,top,273,53,k===j?'#DCECF6':bg,7);text(294,top+16,v,15,true,blue);hit(279,top,273,53,'Inspect '+v,4)});table(582,y,814,names[j]+' comparison',['Field','Document','Reference record'],[[['Bill of lading','BOL-YGN-8319','BOL-YGN-8319'],['Containers','2 listed','2 in TOS']],[['Vessel','MV Ayeyar Horizon','MV Ayeyar Horizon'],['Voyage','V.026E','V.026E']],[['Agent','Thiri Aung','Thiri Aung'],['Agent card','AG-0248','AG-0248']]][j],[22,235,522]);text(606,503,'Officer review',16,true);btn(606,540,s.checked?.[j]?'Reviewed ✓':'Mark file reviewed',4,true);buttons(658)}
+ if(i===4){let names=['Delivery Order','Annex 90','Special Power'];let j=s.doc||0;card(268,y,295,360);text(289,270,'Submitted files',18,true);names.forEach((v,k)=>{let top=315+k*70;box(279,top,273,53,k===j?'#d6e6f5':bg,7);text(294,top+16,v,15,true,blue);hit(279,top,273,53,'Inspect '+v,4)});table(582,y,814,names[j]+' comparison',['Field','Document','Reference record'],[[['Bill of lading','BOL-YGN-8319','BOL-YGN-8319'],['Containers','2 listed','2 in TOS']],[['Vessel','MV Ayeyar Horizon','MV Ayeyar Horizon'],['Voyage','V.026E','V.026E']],[['Agent','Thiri Aung','Thiri Aung'],['Agent card','AG-0248','AG-0248']]][j],[22,235,522]);text(606,503,'Officer review',16,true);btn(606,540,s.checked?.[j]?'Reviewed ✓':'Mark file reviewed',4,true);buttons(658)}
  if(i===5){card(268,y,696,380);text(292,273,s.decision||'Request correction',22,true);text(292,325,'Reason shown to agent',15,true);card(292,360,648,150);text(308,379,'Describe the issue and identify the affected document.',14,false,muted);facts(986,y,'Decision outcome',[['Application','MIP-260184'],['Recipient','Thiri Aung · Shipping agent'],['Next step',s.decision==='Reject application'?'Case closes':'Agent can replace the file and resubmit']],410);buttons(663)}
- if(i===6){['Verified','Advance in TOS','Movement Order'].forEach((v,j)=>{let x=268+j*376;box(x,y,366,56,j===1?navy:'#E1EFEA',8);text(x+20,y+18,v,16,true,j===1?white:teal)});facts(268,335,'Advance record',[['Application',caseNo],['Shipment reference',ref],['Route',s.export?'Export laden container':'Import laden container']],526);facts(816,335,'Reconciliation',[['Unit coverage','2 selected containers'],['Terminal check','Match each unit to the shipment reference'],['Next document','Movement Order from TOS']],580);buttons(632)}
+ if(i===6){['Verified','Advance in TOS','Movement Order'].forEach((v,j)=>{let x=268+j*376;box(x,y,366,56,j===1?navy:'#ccf0ee',8);text(x+20,y+18,v,16,true,j===1?white:teal)});facts(268,335,'Advance record',[['Application',caseNo],['Shipment reference',ref],['Route',s.export?'Export laden container':'Import laden container']],526);facts(816,335,'Reconciliation',[['Unit coverage','2 selected containers'],['Terminal check','Match each unit to the shipment reference'],['Next document','Movement Order from TOS']],580);buttons(632)}
  if(i===7){facts(268,y,'Movement Order record',[['Application',caseNo],['TOS reference','MO-026-1187'],['Shipment reference',ref]],500);card(790,y,606,252);text(814,270,'Movement Order attachment',19,true);box(814,320,557,145,bg,8);text(834,343,s.mo||'MO-026-1187.pdf',16,true);text(834,379,'Replace the sample attachment',14,false,muted);buttons(580)}
  if(i===8){table(268,y,684,'Requested units',['Container','Type','Request'],[['MIPU 105017 2','40 ft high cube','Individual QR']],[20,265,473]);facts(974,y,'Digital pass summary',[['Application','MIP-260166 · Import MT'],['Shipping Order','SO-3054'],['Output','A4 Digital CMO + 1 QR'],['Release to','Shipping agent']],422);tag(291,449,'Advance complete');buttons(611)}
  if(i===9){let history=s.history||[];const entries=history.slice(-5).reverse();card(268,y,715,440);text(292,272,'Officer activity',21,true);if(!entries.length){text(292,336,'No decisions recorded in this session.',16,true);text(292,373,'Open a case in the queue to begin its review.',14,false,muted)}entries.forEach((e,j)=>{let top=329+j*65;box(300,top,10,10,teal,5);text(325,top-7,e.label,16,true);text(325,top+17,e.time,12,false,muted)});facts(1004,y,'Latest outcome',[['Session','Terminal officer'],['Last action',entries[0]?.label||'Awaiting officer action'],['Gate movements','Updated after security scans']],392);buttons(724)}
